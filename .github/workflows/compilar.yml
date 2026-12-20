@@ -1,0 +1,22 @@
+# Builds the project on a GitHub Mac on every push, to check that it compiles.
+name: Compilar
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  compilar:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode version
+        run: xcodebuild -version
+      - name: Build for the iOS simulator
+        run: |
+          xcodebuild build \
+            -project BibliotecaApp.xcodeproj \
+            -scheme BibliotecaApp \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO

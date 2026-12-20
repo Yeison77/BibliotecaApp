@@ -1,0 +1,35 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /readingList/{itemId} {
+      // Everyone can read the list.
+      allow read: if true;
+
+      // Create only with the fields of ReadingItem, valid types and sane sizes.
+      allow create: if request.resource.data.keys().hasOnly(['bookId', 'title', 'author', 'coverURL', 'addedAt'])
+                    && request.resource.data.keys().hasAll(['bookId', 'title', 'author', 'addedAt'])
+                    && request.resource.data.bookId is string
+                    && request.resource.data.bookId.size() > 0
+                    && request.resource.data.bookId.size() <= 100
+                    && request.resource.data.title is string
+                    && request.resource.data.title.size() > 0
+                    && request.resource.data.title.size() <= 300
+                    && request.resource.data.author is string
+                    && request.resource.data.author.size() <= 500
+                    && request.resource.data.addedAt is timestamp
+                    && (!('coverURL' in request.resource.data)
+                        || (request.resource.data.coverURL is string
+                            && request.resource.data.coverURL.size() <= 500));
+
+      // No edits and no deletes.
+      allow update, delete: if false;
+    }
+
+    // Everything else stays closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
